@@ -24,7 +24,7 @@ jobs:
 
       - name: 3. Check Python & Bash syntax
         run: |
-          python -m py_compile api/flask_app/app.py scripts/log_parser.py
+          python -m py_compile api/flask_app/app.py api/fastapi_app/*.py scripts/log_parser.py
           bash -n scripts/health_check.sh
 
       - name: 4. Prepare CI .env and validate Docker Compose
@@ -36,11 +36,12 @@ jobs:
         run: |
           docker compose up -d --build
 
-      - name: 6. Run Ops health_check.sh against Nginx -> Flask
+      - name: 6. Run pytest & Ops health_check.sh against Nginx -> Flask/FastAPI
         run: |
+          docker compose exec -T fastapi pytest -v
           chmod +x scripts/health_check.sh
           for i in 1 2 3 4 5; do
-            if ./scripts/health_check.sh http://localhost/api/hello; then
+            if ./scripts/health_check.sh http://localhost/api/hello && ./scripts/health_check.sh http://localhost/fastapi/health; then
               exit 0
             fi
             sleep 2

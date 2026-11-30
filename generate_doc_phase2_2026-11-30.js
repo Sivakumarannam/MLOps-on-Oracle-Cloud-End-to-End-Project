@@ -342,13 +342,25 @@ location /fastapi/ {
     )
   );
 
-  // 5. Next Step Placeholder
-  children.push(heading("5. Next Step (Step 2.2 / 2.3)", HeadingLevel.HEADING_1));
+  // 5. Step 2.2: pytest Unit Tests & CI/CD Integration
+  children.push(heading("5. Step 2.2: pytest Unit Tests & CI/CD Integration", HeadingLevel.HEADING_1));
   children.push(
-    bullet("pytest + CI Integration", "Add unit tests in api/fastapi_app/tests/test_api.py and run them automatically in GitHub Actions and Jenkins.")
+    para(
+      "Added isolated FastAPI unit tests in api/fastapi_app/tests/test_api.py using FastAPI TestClient and an in-memory SQLite dependency override (app.dependency_overrides[get_db]) so tests run fast in CI without needing an external database."
+    )
   );
   children.push(
-    bullet("Swagger & Postman", "Test interactively at http://localhost/fastapi/docs or import http://localhost/fastapi/openapi.json into Postman.")
+    makeTable(
+      ["Test Case", "What It Verifies", "Expected Status"],
+      [
+        ["test_health", "GET /health endpoint responds cleanly", "200 OK"],
+        ["test_create_circuit_validation_error", "Negative latency_ms is rejected by Pydantic", "422 Unprocessable Entity"],
+        ["test_crud_lifecycle", "Full POST -> GET -> PUT -> DELETE -> GET (404) lifecycle", "201, 200, 200, 200, 404"],
+      ]
+    )
+  );
+  children.push(
+    bullet("CI/CD Integration", "Updated .github/workflows/ci.yml (docker compose exec -T fastapi pytest -v + /fastapi/health check) and Jenkinsfile (builds mlops-fastapi and runs pytest -v inside the built image).")
   );
 
   const doc = new Document({
