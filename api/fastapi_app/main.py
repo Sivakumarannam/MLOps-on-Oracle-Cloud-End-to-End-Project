@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from typing import List
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,7 @@ app = FastAPI(
     root_path="/fastapi",
     lifespan=lifespan,
 )
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/health", tags=["Ops"])

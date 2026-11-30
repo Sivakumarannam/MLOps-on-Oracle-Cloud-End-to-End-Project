@@ -1,0 +1,52 @@
+{
+  "id": null,
+  "uid": "mlops-api-overview",
+  "title": "MLOps API & Service Overview",
+  "tags": ["mlops", "fastapi", "flask"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Service Up Status (1 = UP)",
+      "datasource": { "type": "prometheus", "uid": "mlops-prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "up{job=~\"fastapi|flask\"}", "legendFormat": "{{job}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "FastAPI Requests / sec (RPS)",
+      "datasource": { "type": "prometheus", "uid": "mlops-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(http_requests_total[1m])) by (handler)", "legendFormat": "{{handler}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "FastAPI p95 Latency (seconds)",
+      "datasource": { "type": "prometheus", "uid": "mlops-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Flask Requests Total",
+      "datasource": { "type": "prometheus", "uid": "mlops-prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(flask_requests_total) by (endpoint)", "legendFormat": "{{endpoint}}", "refId": "A" }
+      ]
+    }
+  ]
+}
