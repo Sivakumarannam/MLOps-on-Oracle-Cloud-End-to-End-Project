@@ -321,6 +321,41 @@ jobs:
     para("Local CI Checks Passed: python -m py_compile (exit 0) | bash -n OK | docker compose config -q (exit 0).", true)
   );
 
+  // 6. Step 1.3B: Self-Hosted CI Stack (Jenkins, SonarQube, Nexus)
+  children.push(heading("6. Step 1.3B: Self-Hosted CI Stack (ci/docker-compose.ci.yml & Jenkinsfile)", HeadingLevel.HEADING_1));
+  children.push(
+    para(
+      "Created a 100% free self-hosted CI/CD and artifact management stack in ci/docker-compose.ci.yml alongside a 6-stage declarative Jenkinsfile."
+    )
+  );
+  children.push(
+    makeTable(
+      ["Service", "Docker Image (Free)", "Host Port", "Role"],
+      [
+        ["mlops-jenkins", "jenkins/jenkins:lts-jdk17", "8081 (http://localhost:8081)", "Runs multi-stage CI/CD pipelines from Jenkinsfile"],
+        ["mlops-sonarqube", "sonarqube:community", "9000 (http://localhost:9000)", "Static code quality and security vulnerability scanning"],
+        ["mlops-nexus", "sonatype/nexus3", "8082 (http://localhost:8082)", "Private artifact and Docker image registry for rollbacks"],
+      ]
+    )
+  );
+  children.push(heading("6.1 Jenkinsfile (6-Stage Declarative Pipeline)", HeadingLevel.HEADING_2));
+  children.push(
+    makeTable(
+      ["Stage", "Command / Action", "Purpose"],
+      [
+        ["1. Checkout", "checkout scm", "Pulls repository code for the branch/PR."],
+        ["2. Syntax & Lint", "python3 -m py_compile ... & bash -n ...", "Catches Python and Bash syntax errors early."],
+        ["3. SonarQube Scan", "Connects to mlops-sonarqube:9000", "Runs static code quality gate (optional until token configured)."],
+        ["4. Build Docker Image", "docker build -t mlops-flask:<BUILD_NUMBER> ./api/flask_app", "Builds versioned Flask container image."],
+        ["5. Smoke Test", "cp -n .env.example .env && docker compose config -q", "Validates Compose configuration without exposing real secrets."],
+        ["6. Push Artifact (Nexus)", "Tag & push to localhost:8082", "Stores versioned build artifact in Nexus for safe rollback."],
+      ]
+    )
+  );
+  children.push(
+    para("Phase 1 Status: All Phase 1 files and validations completed on 2026-11-30. Ready for Phase 2 (FastAPI + Swagger UI + CRUD).", true)
+  );
+
   const doc = new Document({
     sections: [{ properties: {}, children }],
   });
