@@ -1,0 +1,53 @@
+name: MLOps CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint-build-and-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 3. Check Python & Bash syntax
+        run: |
+          python -m py_compile api/flask_app/app.py scripts/log_parser.py
+          bash -n scripts/health_check.sh
+
+      - name: 4. Prepare CI .env and validate Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: 5. Build and start Docker Compose stack
+        run: |
+          docker compose up -d --build
+
+      - name: 6. Run Ops health_check.sh against Nginx -> Flask
+        run: |
+          chmod +x scripts/health_check.sh
+          for i in 1 2 3 4 5; do
+            if ./scripts/health_check.sh http://localhost/api/hello; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: 7. Tear down containers
+        if: always()
+        run: docker compose down -v
