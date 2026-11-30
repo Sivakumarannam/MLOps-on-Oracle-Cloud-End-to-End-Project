@@ -356,6 +356,87 @@ jobs:
     para("Phase 1 Status: All Phase 1 files and validations completed on 2026-11-30. Ready for Phase 2 (FastAPI + Swagger UI + CRUD).", true)
   );
 
+  // 7. Jenkins, SonarQube & Nexus: How It Works, When to Use & Troubleshooting
+  children.push(heading("7. Jenkins, SonarQube & Nexus: Usage, Architecture & Troubleshooting", HeadingLevel.HEADING_1));
+
+  children.push(heading("7.1 How to Start & Unlock Jenkins", HeadingLevel.HEADING_2));
+  children.push(
+    codeBlock(`# 1. Build and start Jenkins (with Python 3 + Docker CLI via ci/Dockerfile.jenkins)
+docker compose -f ci/docker-compose.ci.yml up -d --build jenkins
+
+# 2. Get the initial admin password
+docker exec mlops-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+# 3. Open http://localhost:8081 -> Install suggested plugins -> Keep http://localhost:8081/ locally`)
+  );
+  children.push(
+    para("Note: Keep Jenkins URL as http://localhost:8081/ while running locally. When moving to OCI Production, update it in Manage Jenkins -> System -> Jenkins Location.")
+  );
+
+  children.push(heading("7.2 How Jenkins Actually Works Under the Hood", HeadingLevel.HEADING_2));
+  children.push(bullet("1. SCM Checkout", "Jenkins clones your GitHub repo into /var/jenkins_home/workspace/<job-name> and reads Jenkinsfile."));
+  children.push(bullet("2. Docker Socket (/var/run/docker.sock)", "Mounting /var/run/docker.sock lets the Jenkins container run docker build and docker compose against your host Docker Engine."));
+  children.push(bullet("3. Custom Image (ci/Dockerfile.jenkins)", "Extends jenkins/jenkins:lts-jdk17 with python3 and official docker + docker-compose binaries so all 6 stages run natively."));
+  children.push(bullet("4. Persistent Volume (ci_jenkins_home)", "Stores jobs, plugins, users, and build logs across container rebuilds."));
+
+  children.push(heading("7.3 When to Use vs. When NOT to Use", HeadingLevel.HEADING_2));
+  children.push(
+    makeTable(
+      ["Tool", "When TO Use", "When NOT to Use"],
+      [
+        [
+          "GitHub Actions",
+          "Fast cloud CI on every push/PR; zero local RAM used; free 2,000 mins/month.",
+          "Air-gapped private networks or heavy custom on-prem runners."
+        ],
+        [
+          "Jenkins",
+          "Enterprise/custom pipelines, full plugin control, self-hosted CI learning.",
+          "Do NOT run on a 1 GB RAM OCI E2.1.Micro VM (needs ~1 GB+ RAM); run locally or on a larger node."
+        ],
+        [
+          "SonarQube Community",
+          "Static code analysis, bug/vulnerability scanning, quality gates before merge.",
+          "Skip on low-RAM (<2 GB) VMs; run on-demand locally or on a dedicated CI server."
+        ],
+        [
+          "Sonatype Nexus OSS",
+          "Storing versioned Docker images & build artifacts for instant production rollbacks.",
+          "Unnecessary for small demos if GitHub Container Registry (ghcr.io) already hosts your images."
+        ],
+      ]
+    )
+  );
+
+  children.push(heading("7.4 Real Jenkins Errors & Exact Troubleshooting Steps", HeadingLevel.HEADING_2));
+  children.push(
+    makeTable(
+      ["Error Seen in Jenkins", "Root Cause", "Exact Fix Applied"],
+      [
+        [
+          "fatal: couldn't find remote ref refs/heads/master",
+          "Jenkins defaults Branch Specifier to */master, but repo uses main and feature/phase-1-ci-and-scripts.",
+          "Job -> Configure -> Branch Specifier -> set */feature/phase-1-ci-and-scripts (or */main after merge)."
+        ],
+        [
+          "python3: not found (exit code 127)",
+          "Official jenkins/jenkins:lts-jdk17 image is minimal Java-only without Python or Docker CLI.",
+          "Created ci/Dockerfile.jenkins installing python3 and copying docker + docker-compose from docker:cli; rebuilt with --build."
+        ],
+        [
+          "fatal: not in a git directory (after switching to user: root)",
+          "Old @script/cache directories were owned by UID 1000 (jenkins), causing Git safe.directory/ownership mismatch.",
+          "Ran git config --global --add safe.directory '*' and cleared /var/jenkins_home/caches/* and @script*."
+        ],
+        [
+          "UI still shows old failure after rebuild",
+          "Browser tab was viewing cached Build #1/#3 stage view.",
+          "Verified /var/jenkins_home/jobs/mlops-pipeline/builds/2/log (Finished: SUCCESS) and refreshed browser."
+        ],
+      ]
+    )
+  );
+
   const doc = new Document({
     sections: [{ properties: {}, children }],
   });
