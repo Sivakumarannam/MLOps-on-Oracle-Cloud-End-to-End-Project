@@ -1,0 +1,29 @@
+groups:
+  - name: mlops_api_alerts
+    rules:
+      - alert: FastAPIDown
+        expr: up{job="fastapi"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "FastAPI service is down"
+          description: "Prometheus cannot scrape mlops-fastapi:8000 for 1 minute."
+
+      - alert: FlaskDown
+        expr: up{job="flask"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Flask service is down"
+          description: "Prometheus cannot scrape mlops-flask:5000 for 1 minute."
+
+      - alert: HighFastAPILatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High FastAPI p95 latency (> 500ms)"
+          description: "FastAPI 95th percentile latency exceeded 500ms for 2 minutes."
