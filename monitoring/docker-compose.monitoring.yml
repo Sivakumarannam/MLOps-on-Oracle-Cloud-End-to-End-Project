@@ -26,12 +26,26 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       - prometheus
+    networks:
+      - mlops_default
+    restart: unless-stopped
+
+  telegraf:
+    image: telegraf:1.32-alpine
+    container_name: mlops-telegraf
+    environment:
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-mlops_org}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-mlops_bucket}
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
     networks:
       - mlops_default
     restart: unless-stopped

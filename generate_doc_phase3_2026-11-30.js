@@ -280,6 +280,24 @@ services:
     )
   );
 
+  // 5. Step 3.3: Telegraf -> InfluxDB + Grafana Provisioning Fix
+  children.push(heading("5. Step 3.3: Telegraf -> InfluxDB & Grafana UID Fix (2026-12-01)", HeadingLevel.HEADING_1));
+  children.push(
+    para(
+      "Added Telegraf (monitoring/telegraf.conf) to collect host CPU, memory, disk, system, and TCP net_response latency probes (mlops-nginx:80 & mlops-fastapi:8000) and write them into mlops-influxdb (mlops_bucket). Auto-provisioned the InfluxDB Flux datasource in Grafana alongside Prometheus."
+    )
+  );
+  children.push(
+    makeTable(
+      ["Item", "Issue / Action", "Verified Result"],
+      [
+        ["InfluxDB Token Sync", "Existing influxdb_data volume already had a generated token (401 on CLI).", "Retrieved active token via /api/v2/signin and saved in git-ignored .env."],
+        ["Telegraf -> InfluxDB", "Configured [[outputs.influxdb_v2]] + [[inputs.net_response]] + SNMP template.", "InfluxDB mlops_bucket now receives cpu, disk, mem, net_response, and system."],
+        ["Grafana Restart Loop", "RestartCount=169 due to 'Datasource provisioning error: data source not found' (UID mismatch in monitoring_grafana_data).", "Reset monitoring_grafana_data volume -> RestartCount=0; both Prometheus & InfluxDB + MLOps dashboard loaded."],
+      ]
+    )
+  );
+
   const doc = new Document({
     sections: [{ properties: {}, children }],
   });

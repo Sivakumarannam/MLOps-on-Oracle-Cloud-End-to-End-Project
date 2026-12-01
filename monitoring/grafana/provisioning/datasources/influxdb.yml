@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB
+    uid: mlops-influxdb
+    type: influxdb
+    access: proxy
+    url: http://mlops-influxdb:8086
+    jsonData:
+      version: Flux
+      organization: mlops_org
+      defaultBucket: mlops_bucket
+      tlsSkipVerify: true
+    secureJsonData:
+      token: ${INFLUXDB_TOKEN}
+    editable: true
