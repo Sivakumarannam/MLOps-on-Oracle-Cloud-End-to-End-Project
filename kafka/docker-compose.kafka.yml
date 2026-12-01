@@ -1,0 +1,55 @@
+# Apache Kafka (KRaft mode - no Zookeeper) + Python Telemetry Consumer
+# Run with: docker compose --env-file .env -f kafka/docker-compose.kafka.yml up -d --build
+
+services:
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: mlops-kafka
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:9094,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://mlops-kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@mlops-kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - mlops_default
+    restart: unless-stopped
+
+  kafka-consumer:
+    build:
+      context: .
+    container_name: mlops-kafka-consumer
+    command: ["python", "consumer.py"]
+    environment:
+      KAFKA_BOOTSTRAP: mlops-kafka:9092
+      KAFKA_TOPIC: circuit-telemetry
+      KAFKA_GROUP_ID: mlops-telemetry-group
+      FASTAPI_URL: http://mlops-fastapi:8000/circuits
+      INFLUX_URL: http://mlops-influxdb:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-mlops_org}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-mlops_bucket}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+    depends_on:
+      - kafka
+    networks:
+      - mlops_default
+    restart: unless-stopped
+
+volumes:
+  kafka_data:
+
+networks:
+  mlops_default:
+    external: true
