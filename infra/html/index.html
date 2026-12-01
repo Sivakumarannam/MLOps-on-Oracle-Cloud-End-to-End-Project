@@ -3,109 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MLOps Telecom Circuit Dashboard</title>
+  <title>NetPulse MLOps | Telecom Circuit &amp; Telemetry Platform</title>
   <style>
-    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #cbd5e1; --blue: #2563eb; --green: #059669; --red: #dc2626; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 1040px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-    .ok { background: #d1fae5; color: #065f46; }
-    .bad { background: #fee2e2; color: #991b1b; }
-    .links a { margin-right: 14px; color: var(--blue); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    .links a:hover { text-decoration: underline; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
-    button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-danger { background: #fee2e2; color: var(--red); padding: 4px 10px; font-size: 0.8rem; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
-    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #293548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%); color: var(--text); min-height: 100vh; }
+    .nav {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 28px; background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .pulse { width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(16,185,129,0.7); animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+      text-decoration: none; transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .card {
+      background: rgba(17, 24, 39, 0.9); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+    .kpi-val { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .main-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .risk-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .bar-bg { width: 100%; height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease, background 0.25s ease; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button {
+      padding: 10px 16px; border-radius: 8px; border: none; font-weight: 600;
+      font-size: 0.86rem; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; flex: 1; }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-del { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 5px 10px; font-size: 0.76rem; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-del:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .b-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-bad { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .chart-wrap { height: 220px; display: flex; align-items: flex-end; gap: 10px; padding: 14px 8px 4px; border-bottom: 1px solid var(--border); }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 36px; }
+    .chart-bar { width: 100%; max-width: 42px; border-radius: 6px 6px 0 0; transition: height 0.3s ease; }
+    .chart-lbl { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+    .chart-val { font-size: 0.72rem; font-weight: 700; color: var(--text); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .filters { display: flex; gap: 6px; }
+    .filter-btn { padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .filter-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { text-align: left; padding: 10px; color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 10px; border-bottom: 1px solid rgba(41, 53, 72, 0.55); }
+    tr:hover td { background: rgba(30, 41, 59, 0.45); }
+
+    .footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>MLOps Telecom Circuit Dashboard</h1>
-    <div class="sub">Nginx Gateway (:80) &rarr; Flask (/api/) &amp; FastAPI + PostgreSQL (/fastapi/)</div>
+  <header class="nav">
+    <div class="brand">
+      <div class="pulse"></div>
+      <div>
+        <h1>NetPulse MLOps — Telecom Circuit Command Center</h1>
+        <span>Nginx Gateway &bull; FastAPI + PostgreSQL &bull; Flask + MySQL &bull; Kafka &bull; Prometheus &amp; Grafana</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a class="pill" href="/fastapi/docs" target="_blank">Swagger API Docs</a>
+      <a class="pill" id="link-grafana" href="#" target="_blank">Grafana (:3000)</a>
+      <a class="pill" id="link-prom" href="#" target="_blank">Prometheus (:9090)</a>
+      <a class="pill" id="link-jenkins" href="#" target="_blank">Jenkins (:8081)</a>
+      <a class="pill" href="https://github.com/Sivakumarannam/MLOps-on-Oracle-Cloud-End-to-End-Project" target="_blank">GitHub Repo</a>
+    </nav>
+  </header>
 
-    <div class="row">
+  <main class="container">
+    <section class="kpi-grid">
       <div class="card">
-        <strong>Flask API</strong>
-        <div style="margin-top:8px;"><span id="flask-status" class="badge">Checking...</span></div>
+        <div class="kpi-label">Total Circuits</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub">Persisted in PostgreSQL</div>
       </div>
       <div class="card">
-        <strong>FastAPI + PostgreSQL</strong>
-        <div style="margin-top:8px;"><span id="fastapi-status" class="badge">Checking...</span></div>
+        <div class="kpi-label">Healthy vs Degraded</div>
+        <div class="kpi-val" id="kpi-health-ratio">0 / 0</div>
+        <div class="kpi-sub" id="kpi-health-pct">Waiting for telemetry...</div>
       </div>
-      <div class="card links">
-        <strong>Quick Tools</strong>
-        <div style="margin-top:8px;">
-          <a href="/fastapi/docs" target="_blank">Swagger UI</a>
-          <a href="http://localhost:3000" target="_blank">Grafana</a>
-          <a href="http://localhost:9090/targets" target="_blank">Prometheus</a>
-          <a href="http://localhost:8081" target="_blank">Jenkins</a>
+      <div class="card">
+        <div class="kpi-label">Avg Circuit Latency</div>
+        <div class="kpi-val" id="kpi-latency">0 ms</div>
+        <div class="kpi-sub">Threshold: &gt; 50 ms = Degraded</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Microservices Status</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <span id="flask-status" class="badge b-warn">Flask...</span>
+          <span id="fastapi-status" class="badge b-warn">FastAPI...</span>
         </div>
+        <div class="kpi-sub" style="margin-top:8px;">Live /api/hello &amp; /fastapi/health</div>
       </div>
-    </div>
+    </section>
 
-    <div class="card" style="margin-bottom: 20px;">
-      <strong>Add Circuit Telemetry</strong>
-      <form id="circuit-form" style="margin-top: 10px;">
-        <div>
-          <label>Circuit Name</label>
-          <input id="name" type="text" value="mumbai-core-01" required />
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Circuit Risk Simulator &amp; Ingestion</span>
+          <span class="badge b-ok" id="live-risk-badge">LOW RISK</span>
         </div>
-        <div>
-          <label>Latency (ms)</label>
-          <input id="latency" type="number" step="0.1" min="0" value="18.5" required />
-        </div>
-        <div>
-          <label>Packet Loss (%)</label>
-          <input id="loss" type="number" step="0.1" min="0" max="100" value="0.2" required />
-        </div>
-        <div>
-          <label>Bandwidth Util (%)</label>
-          <input id="bw" type="number" step="0.1" min="0" max="100" value="45.0" required />
-        </div>
-        <div>
-          <button type="submit" class="btn-primary" style="width:100%;">Save to PostgreSQL</button>
-        </div>
-      </form>
-      <div class="actions">
-        <button type="button" class="btn-secondary" onclick="fillSample(true)">Sample Healthy Circuit</button>
-        <button type="button" class="btn-secondary" onclick="fillSample(false)">Sample Risky Circuit</button>
-      </div>
-    </div>
+        <form id="circuit-form">
+          <div class="form-grid">
+            <div class="full">
+              <label>Circuit Identifier</label>
+              <input id="name" type="text" value="mumbai-core-01" required />
+            </div>
+            <div>
+              <label>Latency (ms)</label>
+              <input id="latency" type="number" step="0.1" min="0" value="18.5" required oninput="updateRiskPreview()" />
+            </div>
+            <div>
+              <label>Packet Loss (%)</label>
+              <input id="loss" type="number" step="0.1" min="0" max="100" value="0.2" required oninput="updateRiskPreview()" />
+            </div>
+            <div class="full">
+              <label>Bandwidth Utilization (%)</label>
+              <input id="bw" type="number" step="0.1" min="0" max="100" value="45.0" required oninput="updateRiskPreview()" />
+            </div>
+          </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Saved Circuits (PostgreSQL)</strong>
-        <button class="btn-secondary" onclick="loadCircuits()">Refresh</button>
+          <div class="risk-box">
+            <div style="width:100%;">
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                <span style="color:var(--muted);">Computed Incident Risk Score</span>
+                <strong id="risk-score-text">14% (HEALTHY)</strong>
+              </div>
+              <div class="bar-bg"><div id="risk-bar" class="bar-fill" style="width:14%; background:var(--green);"></div></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-ghost" onclick="fillSample(true)">Sample Healthy</button>
+            <button type="button" class="btn-ghost" onclick="fillSample(false)">Sample Risky</button>
+            <button type="submit" class="btn-primary">Save to PostgreSQL</button>
+          </div>
+        </form>
       </div>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Name</th><th>Latency</th><th>Packet Loss</th><th>Bandwidth</th><th>Status</th><th>Action</th></tr>
-        </thead>
-        <tbody id="circuits-body">
-          <tr><td colspan="7">Loading...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Recent Circuit Latency (ms)</span>
+          <span style="font-size:0.78rem; color:var(--muted);" id="last-updated">Auto-refresh: 10s</span>
+        </div>
+        <div class="chart-wrap" id="latency-chart"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.78rem; color:var(--muted);">
+          <span>Green &le; 50 ms &bull; Red &gt; 50 ms</span>
+          <span>Includes Kafka stream + UI submissions</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <strong style="font-size:1rem;">Live Circuit Inventory (PostgreSQL)</strong>
+          <div class="filters">
+            <button class="filter-btn active" onclick="setFilter('ALL', this)">All</button>
+            <button class="filter-btn" onclick="setFilter('HEALTHY', this)">Healthy</button>
+            <button class="filter-btn" onclick="setFilter('DEGRADED', this)">Degraded</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="search" type="text" placeholder="Search circuit name..." style="width:200px; padding:7px 10px;" oninput="renderTable()" />
+          <button class="btn-ghost" onclick="loadCircuits()">Refresh</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Circuit</th><th>Latency</th><th>Packet Loss</th><th>Bandwidth</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="circuits-body">
+            <tr><td colspan="7" style="color:var(--muted);">Loading circuits...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Built by <strong>Siva Kumar Annam</strong> &bull; Deployed on Oracle Cloud (OCI) / Docker / Kubernetes (k3s) &bull; Synthetic Telecom Telemetry Demo &bull;
+      <a href="/fastapi/openapi.json" target="_blank">OpenAPI Spec</a>
+    </footer>
+  </main>
 
   <script>
+    const host = window.location.hostname || "localhost";
+    const proto = window.location.protocol;
+    document.getElementById("link-grafana").href = `${proto}//${host}:3000`;
+    document.getElementById("link-prom").href = `${proto}//${host}:9090/targets`;
+    document.getElementById("link-jenkins").href = `${proto}//${host}:8081`;
+
+    let allCircuits = [];
+    let currentFilter = "ALL";
+
+    function computeRisk(lat, loss, bw) {
+      const score = Math.min(100, Math.round((lat * 0.6) + (loss * 10) + (bw * 0.2)));
+      const degraded = lat > 50 || loss > 2.0;
+      return { score, status: degraded ? "DEGRADED" : "HEALTHY" };
+    }
+
+    function updateRiskPreview() {
+      const lat = parseFloat(document.getElementById("latency").value) || 0;
+      const loss = parseFloat(document.getElementById("loss").value) || 0;
+      const bw = parseFloat(document.getElementById("bw").value) || 0;
+      const { score, status } = computeRisk(lat, loss, bw);
+      const badge = document.getElementById("live-risk-badge");
+      const bar = document.getElementById("risk-bar");
+      document.getElementById("risk-score-text").textContent = `${score}% (${status})`;
+      bar.style.width = `${score}%`;
+      if (status === "DEGRADED") {
+        bar.style.background = "var(--red)";
+        badge.textContent = "HIGH RISK";
+        badge.className = "badge b-bad";
+      } else {
+        bar.style.background = "var(--green)";
+        badge.textContent = "LOW RISK";
+        badge.className = "badge b-ok";
+      }
+    }
+
     function fillSample(healthy) {
       if (healthy) {
         document.getElementById("name").value = "chennai-core-01";
-        document.getElementById("latency").value = 12.4;
+        document.getElementById("latency").value = 14.2;
         document.getElementById("loss").value = 0.1;
         document.getElementById("bw").value = 38.0;
       } else {
@@ -114,47 +289,105 @@
         document.getElementById("loss").value = 3.8;
         document.getElementById("bw").value = 92.0;
       }
+      updateRiskPreview();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable();
     }
 
     async function checkHealth() {
       try {
         const r = await fetch("/api/hello");
         const el = document.getElementById("flask-status");
-        el.textContent = r.ok ? "UP (200)" : "ERROR";
-        el.className = "badge " + (r.ok ? "ok" : "bad");
-      } catch { document.getElementById("flask-status").textContent = "DOWN"; }
+        el.textContent = r.ok ? "Flask UP" : "Flask ERR";
+        el.className = "badge " + (r.ok ? "b-ok" : "b-bad");
+      } catch {
+        const el = document.getElementById("flask-status");
+        el.textContent = "Flask DOWN"; el.className = "badge b-bad";
+      }
 
       try {
         const r = await fetch("/fastapi/health");
-        const data = await r.json();
+        const d = await r.json();
         const el = document.getElementById("fastapi-status");
-        el.textContent = data.db === "connected" ? "UP (DB Connected)" : "DEGRADED";
-        el.className = "badge " + (data.db === "connected" ? "ok" : "bad");
-      } catch { document.getElementById("fastapi-status").textContent = "DOWN"; }
+        el.textContent = d.db === "connected" ? "FastAPI + PG OK" : "FastAPI ERR";
+        el.className = "badge " + (d.db === "connected" ? "b-ok" : "b-bad");
+      } catch {
+        const el = document.getElementById("fastapi-status");
+        el.textContent = "FastAPI DOWN"; el.className = "badge b-bad";
+      }
+    }
+
+    function renderKPIsAndChart() {
+      const total = allCircuits.length;
+      const healthy = allCircuits.filter(c => c.status === "HEALTHY").length;
+      const degraded = total - healthy;
+      const avgLat = total ? (allCircuits.reduce((s, c) => s + c.latency_ms, 0) / total).toFixed(1) : "0";
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-health-ratio").textContent = `${healthy} / ${degraded}`;
+      document.getElementById("kpi-health-pct").textContent = total ? `${Math.round((healthy / total) * 100)}% healthy` : "No records yet";
+      document.getElementById("kpi-latency").textContent = `${avgLat} ms`;
+
+      const chart = document.getElementById("latency-chart");
+      const recent = allCircuits.slice(-10);
+      if (!recent.length) {
+        chart.innerHTML = '<div style="color:var(--muted); margin:auto;">No telemetry data yet.</div>';
+        return;
+      }
+      const maxLat = Math.max(100, ...recent.map(c => c.latency_ms));
+      chart.innerHTML = recent.map(c => {
+        const h = Math.max(12, Math.round((c.latency_ms / maxLat) * 165));
+        const color = c.latency_ms > 50 ? "var(--red)" : "var(--green)";
+        return `
+          <div class="chart-col" title="${c.name}: ${c.latency_ms} ms">
+            <div class="chart-val">${c.latency_ms}</div>
+            <div class="chart-bar" style="height:${h}px; background:${color};"></div>
+            <div class="chart-lbl">${c.name}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const filtered = allCircuits.filter(c => {
+        const matchFilter = currentFilter === "ALL" || c.status === currentFilter;
+        const matchSearch = c.name.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      }).slice().reverse();
+
+      const tbody = document.getElementById("circuits-body");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No matching circuits found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.latency_ms} ms</td>
+          <td>${c.packet_loss_pct}%</td>
+          <td>${c.bandwidth_util_pct}%</td>
+          <td><span class="badge ${c.status === "HEALTHY" ? "b-ok" : "b-bad"}">${c.status}</span></td>
+          <td><button class="btn-del" onclick="deleteCircuit(${c.id})">Delete</button></td>
+        </tr>
+      `).join("");
     }
 
     async function loadCircuits() {
-      const tbody = document.getElementById("circuits-body");
       try {
         const res = await fetch("/fastapi/circuits");
-        const items = await res.json();
-        if (!items.length) {
-          tbody.innerHTML = '<tr><td colspan="7">No circuits saved yet.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = items.map(c => `
-          <tr>
-            <td>${c.id}</td>
-            <td>${c.name}</td>
-            <td>${c.latency_ms} ms</td>
-            <td>${c.packet_loss_pct}%</td>
-            <td>${c.bandwidth_util_pct}%</td>
-            <td><span class="badge ${c.status === "HEALTHY" ? "ok" : "bad"}">${c.status}</span></td>
-            <td><button class="btn-danger" onclick="deleteCircuit(${c.id})">Delete</button></td>
-          </tr>
-        `).join("");
+        allCircuits = await res.json();
+        renderKPIsAndChart();
+        renderTable();
+        document.getElementById("last-updated").textContent = "Updated " + new Date().toLocaleTimeString();
       } catch {
-        tbody.innerHTML = '<tr><td colspan="7">Failed to load circuits.</td></tr>';
+        document.getElementById("circuits-body").innerHTML = '<tr><td colspan="7" style="color:var(--red);">Failed to load circuits.</td></tr>';
       }
     }
 
@@ -165,25 +398,28 @@
 
     document.getElementById("circuit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const latency = parseFloat(document.getElementById("latency").value);
+      const lat = parseFloat(document.getElementById("latency").value);
       const loss = parseFloat(document.getElementById("loss").value);
-      const status = (latency > 50 || loss > 2.0) ? "DEGRADED" : "HEALTHY";
+      const bw = parseFloat(document.getElementById("bw").value);
+      const { status } = computeRisk(lat, loss, bw);
       await fetch("/fastapi/circuits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: document.getElementById("name").value,
-          latency_ms: latency,
+          latency_ms: lat,
           packet_loss_pct: loss,
-          bandwidth_util_pct: parseFloat(document.getElementById("bw").value),
+          bandwidth_util_pct: bw,
           status,
         }),
       });
       loadCircuits();
     });
 
+    updateRiskPreview();
     checkHealth();
     loadCircuits();
+    setInterval(() => { checkHealth(); loadCircuits(); }, 10000);
   </script>
 </body>
 </html>
