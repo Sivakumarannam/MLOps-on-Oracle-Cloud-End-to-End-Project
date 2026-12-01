@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLOps Telecom Circuit Dashboard</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #cbd5e1; --blue: #2563eb; --green: #059669; --red: #dc2626; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .ok { background: #d1fae5; color: #065f46; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .links a { margin-right: 14px; color: var(--blue); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .links a:hover { text-decoration: underline; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+    button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--red); padding: 4px 10px; font-size: 0.8rem; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MLOps Telecom Circuit Dashboard</h1>
+    <div class="sub">Nginx Gateway (:80) &rarr; Flask (/api/) &amp; FastAPI + PostgreSQL (/fastapi/)</div>
+
+    <div class="row">
+      <div class="card">
+        <strong>Flask API</strong>
+        <div style="margin-top:8px;"><span id="flask-status" class="badge">Checking...</span></div>
+      </div>
+      <div class="card">
+        <strong>FastAPI + PostgreSQL</strong>
+        <div style="margin-top:8px;"><span id="fastapi-status" class="badge">Checking...</span></div>
+      </div>
+      <div class="card links">
+        <strong>Quick Tools</strong>
+        <div style="margin-top:8px;">
+          <a href="/fastapi/docs" target="_blank">Swagger UI</a>
+          <a href="http://localhost:3000" target="_blank">Grafana</a>
+          <a href="http://localhost:9090/targets" target="_blank">Prometheus</a>
+          <a href="http://localhost:8081" target="_blank">Jenkins</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <strong>Add Circuit Telemetry</strong>
+      <form id="circuit-form" style="margin-top: 10px;">
+        <div>
+          <label>Circuit Name</label>
+          <input id="name" type="text" value="mumbai-core-01" required />
+        </div>
+        <div>
+          <label>Latency (ms)</label>
+          <input id="latency" type="number" step="0.1" min="0" value="18.5" required />
+        </div>
+        <div>
+          <label>Packet Loss (%)</label>
+          <input id="loss" type="number" step="0.1" min="0" max="100" value="0.2" required />
+        </div>
+        <div>
+          <label>Bandwidth Util (%)</label>
+          <input id="bw" type="number" step="0.1" min="0" max="100" value="45.0" required />
+        </div>
+        <div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save to PostgreSQL</button>
+        </div>
+      </form>
+      <div class="actions">
+        <button type="button" class="btn-secondary" onclick="fillSample(true)">Sample Healthy Circuit</button>
+        <button type="button" class="btn-secondary" onclick="fillSample(false)">Sample Risky Circuit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Saved Circuits (PostgreSQL)</strong>
+        <button class="btn-secondary" onclick="loadCircuits()">Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Latency</th><th>Packet Loss</th><th>Bandwidth</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="circuits-body">
+          <tr><td colspan="7">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function fillSample(healthy) {
+      if (healthy) {
+        document.getElementById("name").value = "chennai-core-01";
+        document.getElementById("latency").value = 12.4;
+        document.getElementById("loss").value = 0.1;
+        document.getElementById("bw").value = 38.0;
+      } else {
+        document.getElementById("name").value = "pune-edge-09";
+        document.getElementById("latency").value = 84.5;
+        document.getElementById("loss").value = 3.8;
+        document.getElementById("bw").value = 92.0;
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await fetch("/api/hello");
+        const el = document.getElementById("flask-status");
+        el.textContent = r.ok ? "UP (200)" : "ERROR";
+        el.className = "badge " + (r.ok ? "ok" : "bad");
+      } catch { document.getElementById("flask-status").textContent = "DOWN"; }
+
+      try {
+        const r = await fetch("/fastapi/health");
+        const data = await r.json();
+        const el = document.getElementById("fastapi-status");
+        el.textContent = data.db === "connected" ? "UP (DB Connected)" : "DEGRADED";
+        el.className = "badge " + (data.db === "connected" ? "ok" : "bad");
+      } catch { document.getElementById("fastapi-status").textContent = "DOWN"; }
+    }
+
+    async function loadCircuits() {
+      const tbody = document.getElementById("circuits-body");
+      try {
+        const res = await fetch("/fastapi/circuits");
+        const items = await res.json();
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="7">No circuits saved yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(c => `
+          <tr>
+            <td>${c.id}</td>
+            <td>${c.name}</td>
+            <td>${c.latency_ms} ms</td>
+            <td>${c.packet_loss_pct}%</td>
+            <td>${c.bandwidth_util_pct}%</td>
+            <td><span class="badge ${c.status === "HEALTHY" ? "ok" : "bad"}">${c.status}</span></td>
+            <td><button class="btn-danger" onclick="deleteCircuit(${c.id})">Delete</button></td>
+          </tr>
+        `).join("");
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="7">Failed to load circuits.</td></tr>';
+      }
+    }
+
+    async function deleteCircuit(id) {
+      await fetch(`/fastapi/circuits/${id}`, { method: "DELETE" });
+      loadCircuits();
+    }
+
+    document.getElementById("circuit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const latency = parseFloat(document.getElementById("latency").value);
+      const loss = parseFloat(document.getElementById("loss").value);
+      const status = (latency > 50 || loss > 2.0) ? "DEGRADED" : "HEALTHY";
+      await fetch("/fastapi/circuits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          latency_ms: latency,
+          packet_loss_pct: loss,
+          bandwidth_util_pct: parseFloat(document.getElementById("bw").value),
+          status,
+        }),
+      });
+      loadCircuits();
+    });
+
+    checkHealth();
+    loadCircuits();
+  </script>
+</body>
+</html>

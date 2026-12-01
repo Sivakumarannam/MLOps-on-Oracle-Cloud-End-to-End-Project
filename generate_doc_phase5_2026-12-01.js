@@ -1,0 +1,184 @@
+// generate_doc_phase5_2026-12-01.js – creates/updates docs/Phase_5_2026-12-01_Progress_Guide.docx
+
+const {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  HeadingLevel,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  BorderStyle,
+  ImageRun,
+  ShadingType,
+  AlignmentType,
+} = require("docx");
+const fs = require("fs");
+const path = require("path");
+
+const SCRATCH_DIR =
+  "C:/Users/dell/.gemini/antigravity/brain/b8c76487-96c4-48d5-a19f-f240b5cbb45f/scratch";
+
+function heading(text, level) {
+  return new Paragraph({
+    text,
+    heading: level,
+    spacing: { before: 260, after: 120 },
+  });
+}
+
+function para(text, bold = false) {
+  return new Paragraph({
+    children: [new TextRun({ text, bold, size: 22 })],
+    spacing: { after: 100 },
+  });
+}
+
+function bullet(title, desc) {
+  return new Paragraph({
+    bullet: { level: 0 },
+    children: [
+      new TextRun({ text: title + ": ", bold: true, size: 22 }),
+      new TextRun({ text: desc, size: 22 }),
+    ],
+    spacing: { after: 80 },
+  });
+}
+
+function codeBlock(code) {
+  const lines = code.split("\n");
+  const runs = lines.map(
+    (line, idx) =>
+      new TextRun({
+        text: line,
+        font: "Consolas",
+        size: 18,
+        break: idx > 0 ? 1 : 0,
+      })
+  );
+  return new Paragraph({
+    children: runs,
+    shading: { type: ShadingType.CLEAR, fill: "F3F4F6" },
+    spacing: { before: 80, after: 140 },
+  });
+}
+
+function makeTable(headers, rows) {
+  const border = { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" };
+  const borders = { top: border, bottom: border, left: border, right: border };
+
+  const headerRow = new TableRow({
+    children: headers.map(
+      (h) =>
+        new TableCell({
+          borders,
+          shading: { type: ShadingType.CLEAR, fill: "E2E8F0" },
+          children: [
+            new Paragraph({
+              children: [new TextRun({ text: h, bold: true, size: 20 })],
+            }),
+          ],
+        })
+    ),
+  });
+
+  const bodyRows = rows.map(
+    (r) =>
+      new TableRow({
+        children: r.map(
+          (cell) =>
+            new TableCell({
+              borders,
+              children: [
+                new Paragraph({
+                  children: [new TextRun({ text: cell, size: 20 })],
+                }),
+              ],
+            })
+        ),
+      })
+  );
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [headerRow, ...bodyRows],
+  });
+}
+
+function embedImage(imgPath, width, height) {
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 120, after: 160 },
+    children: [
+      new ImageRun({
+        data: fs.readFileSync(imgPath),
+        transformation: { width, height },
+        type: "png",
+      }),
+    ],
+  });
+}
+
+async function main() {
+  const children = [];
+
+  children.push(
+    heading("Phase 5 Progress Guide – Frontend UI, Kubernetes, Helm & Ansible (2026-12-01)", HeadingLevel.TITLE)
+  );
+  children.push(
+    para("Date: 2026-12-01 (IST / UTC+5:30) | Workspace: D:\\Protifolo\\MLOPS", true)
+  );
+  children.push(
+    para(
+      "This document tracks Phase 5 step by step: Step 5.1 (Custom HTML Dashboard), Step 5.2 (Kubernetes manifests in k8s/), and Step 5.3 (Helm chart + Ansible playbook)."
+    )
+  );
+
+  // 1. Visual Workflow
+  children.push(heading("1. Phase 5 Progress Workflow", HeadingLevel.HEADING_1));
+  children.push(embedImage(path.join(SCRATCH_DIR, "phase5_today_2026-12-01.png"), 620, 228));
+
+  // 2. Step 5.1: Custom HTML Dashboard
+  children.push(heading("2. Step 5.1: Custom HTML Dashboard (infra/html/index.html)", HeadingLevel.HEADING_1));
+  children.push(
+    para(
+      "Created a zero-dependency HTML/CSS/JS dashboard served by Nginx at http://localhost/. Because Nginx proxies /api/ and /fastapi/ on port 80, the frontend calls fetch('/fastapi/circuits') on the same origin with zero CORS issues."
+    )
+  );
+  children.push(
+    makeTable(
+      ["UI Feature", "Backend Endpoint", "What It Does"],
+      [
+        ["Service Status Badges", "GET /api/hello & GET /fastapi/health", "Displays live UP/DOWN status for Flask, FastAPI, and PostgreSQL."],
+        ["Sample Healthy / Risky Buttons", "Client-side JS helper", "Populates realistic telecom circuit metrics in one click."],
+        ["Save to PostgreSQL Form", "POST /fastapi/circuits", "Classifies HEALTHY vs DEGRADED and stores circuit in PostgreSQL."],
+        ["Circuits Table + Delete", "GET & DELETE /fastapi/circuits", "Lists saved rows with status badges and one-click delete."],
+        ["Quick Tool Links", "Port 80 / 3000 / 9090 / 8081", "Links directly to Swagger UI, Grafana, Prometheus, and Jenkins."],
+      ]
+    )
+  );
+
+  // 3. Step 5.2 Placeholder
+  children.push(heading("3. Step 5.2: Kubernetes Manifests (k8s/) — [Pending]", HeadingLevel.HEADING_1));
+  children.push(para("[Pending] Next we will create Namespace, ConfigMap, Secret, Deployments, Services, HPA, and Ingress under k8s/ and update this section."));
+
+  // 4. Step 5.3 Placeholder
+  children.push(heading("4. Step 5.3: Helm Chart & Ansible Playbook — [Pending]", HeadingLevel.HEADING_1));
+  children.push(para("[Pending] After k8s/, we will create helm/mlops-chart/ and infra/ansible/ and update this section."));
+
+  const doc = new Document({
+    sections: [{ properties: {}, children }],
+  });
+
+  const outPath = "d:/Protifolo/MLOPS/docs/Phase_5_2026-12-01_Progress_Guide.docx";
+  const buffer = await Packer.toBuffer(doc);
+  fs.writeFileSync(outPath, buffer);
+  console.log("Phase 5 progress guide written to " + outPath);
+}
+
+main().catch((err) => {
+  console.error("Error generating Phase 5 progress docx:", err);
+  process.exit(1);
+});
