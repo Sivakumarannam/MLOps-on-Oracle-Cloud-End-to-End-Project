@@ -1,0 +1,49 @@
+---
+- name: Bootstrap Oracle Cloud Ubuntu VM for MLOps & k3s
+  hosts: oci_vms
+  become: true
+  vars:
+    repo_url: "https://github.com/Sivakumarannam/MLOps-on-Oracle-Cloud-End-to-End-Project.git"
+    app_dir: "/home/ubuntu/mlops-demo"
+
+  tasks:
+    - name: Update apt cache and install base tools
+      apt:
+        update_cache: true
+        name:
+          - curl
+          - git
+          - ca-certificates
+          - docker.io
+          - docker-compose-v2
+        state: present
+
+    - name: Ensure Docker service is enabled and running
+      systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Allow HTTP (80), HTTPS (443), and k3s API (6443) in iptables
+      shell: |
+        iptables -C INPUT -p tcp -m multiport --dports 80,443,6443 -j ACCEPT 2>/dev/null || \
+        iptables -I INPUT -p tcp -m multiport --dports 80,443,6443 -j ACCEPT
+      changed_when: false
+
+    - name: Install k3s lightweight Kubernetes (skip if already installed)
+      shell: curl -sfL https://get.k3s.io | sh -
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Clone or update MLOps repository
+      become_user: ubuntu
+      git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
