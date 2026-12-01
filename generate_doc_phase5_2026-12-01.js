@@ -190,9 +190,33 @@ kubectl rollout status deployment/mlops-fastapi -n mlops
 kubectl rollout undo deployment/mlops-fastapi -n mlops   # instant rollback`)
   );
 
-  // 4. Step 5.3 Placeholder
-  children.push(heading("4. Step 5.3: Helm Chart & Ansible Playbook — [Pending]", HeadingLevel.HEADING_1));
-  children.push(para("[Pending] After k8s/, we will create helm/mlops-chart/ and infra/ansible/ and update this section."));
+  // 4. Step 5.3: Helm Chart & Ansible Playbook
+  children.push(heading("4. Step 5.3: Helm Chart & Ansible Playbook", HeadingLevel.HEADING_1));
+  children.push(
+    para(
+      "Packaged the FastAPI and Flask deployments/services into a reusable Helm chart (helm/mlops-chart/) and automated OCI Ubuntu VM provisioning (Docker, k3s, iptables, Git clone) using Ansible (infra/ansible/)."
+    )
+  );
+  children.push(
+    makeTable(
+      ["Component", "Files Created", "Purpose"],
+      [
+        ["Helm Chart", "helm/mlops-chart/Chart.yaml, values.yaml, templates/*.yaml", "Templated K8s deployments & services with configurable replicas and resource limits."],
+        ["Ansible Inventory", "infra/ansible/inventory.ini", "Defines OCI VM host (<OCI_PUBLIC_IP>), ubuntu user, and SSH key path."],
+        ["Ansible Playbook", "infra/ansible/playbook.yml", "Installs Docker, enables iptables ports 80/443/6443, installs k3s, and clones repo."],
+      ]
+    )
+  );
+  children.push(
+    codeBlock(`# Provision OCI VM with Ansible:
+ansible-playbook -i infra/ansible/inventory.ini infra/ansible/playbook.yml
+
+# Deploy or upgrade with Helm on k3s:
+helm upgrade --install mlops ./helm/mlops-chart -n mlops --create-namespace`)
+  );
+  children.push(
+    para("Phase 5 Status: All Phase 5 steps (5.1 Frontend UI, 5.2 k8s/ manifests, 5.3 Helm + Ansible) completed on 2026-12-01.", true)
+  );
 
   const doc = new Document({
     sections: [{ properties: {}, children }],

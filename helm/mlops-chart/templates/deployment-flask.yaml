@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-flask
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.flask.replicas }}
+  selector:
+    matchLabels:
+      app: mlops-flask
+  template:
+    metadata:
+      labels:
+        app: mlops-flask
+    spec:
+      containers:
+        - name: flask
+          image: {{ .Values.flask.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.flask.port }}
+          resources:
+            {{- toYaml .Values.flask.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /hello
+              port: {{ .Values.flask.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
