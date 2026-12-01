@@ -170,13 +170,6 @@
       <a class="nav-item active" href="#overview">Overview</a>
       <a class="nav-item" href="#simulator">Risk Simulator</a>
       <a class="nav-item" href="#inventory">Circuit Inventory</a>
-
-      <div class="nav-group-label">Platform Tools</div>
-      <a class="nav-item" href="/fastapi/docs" target="_blank">Swagger API Docs</a>
-      <a class="nav-item" id="link-grafana" href="#" target="_blank">Grafana Dashboards</a>
-      <a class="nav-item" id="link-prom" href="#" target="_blank">Prometheus Targets</a>
-      <a class="nav-item" id="link-jenkins" href="#" target="_blank">Jenkins CI/CD</a>
-      <a class="nav-item" href="https://github.com/Sivakumarannam/MLOps-on-Oracle-Cloud-End-to-End-Project" target="_blank">GitHub Repository</a>
     </div>
 
     <div class="profile-card">
@@ -309,12 +302,6 @@
   </main>
 
   <script>
-    const host = window.location.hostname || "localhost";
-    const proto = window.location.protocol;
-    document.getElementById("link-grafana").href = `${proto}//${host}:3000`;
-    document.getElementById("link-prom").href = `${proto}//${host}:9090/targets`;
-    document.getElementById("link-jenkins").href = `${proto}//${host}:8081`;
-
     let allCircuits = [];
     let currentFilter = "ALL";
 
