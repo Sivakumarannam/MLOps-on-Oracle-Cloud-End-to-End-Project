@@ -160,9 +160,35 @@ async function main() {
     )
   );
 
-  // 3. Step 5.2 Placeholder
-  children.push(heading("3. Step 5.2: Kubernetes Manifests (k8s/) — [Pending]", HeadingLevel.HEADING_1));
-  children.push(para("[Pending] Next we will create Namespace, ConfigMap, Secret, Deployments, Services, HPA, and Ingress under k8s/ and update this section."));
+  // 3. Step 5.2: Kubernetes Manifests (k8s/)
+  children.push(heading("3. Step 5.2: Kubernetes Manifests (k8s/)", HeadingLevel.HEADING_1));
+  children.push(
+    para(
+      "Created 8 Kubernetes YAML manifests under k8s/ covering Namespace, ConfigMap, Secret template, PostgreSQL, FastAPI (2 replicas + probes + resource limits), Flask, HPA (2-4 replicas), and Ingress."
+    )
+  );
+  children.push(
+    makeTable(
+      ["File", "Kubernetes Kind(s)", "Purpose"],
+      [
+        ["k8s/00-namespace.yaml", "Namespace", "Creates isolated 'mlops' namespace."],
+        ["k8s/01-configmap.yaml", "ConfigMap", "Non-sensitive DB host, port, and database name."],
+        ["k8s/02-secret.example.yaml", "Secret (Template)", "Template for DB credentials (placeholders only; safe for Git)."],
+        ["k8s/03-postgres.yaml", "Deployment + Service", "PostgreSQL 15 pod with ClusterIP service and memory/CPU limits."],
+        ["k8s/04-fastapi.yaml", "Deployment + Service", "FastAPI (2 replicas, 100m/128Mi -> 500m/256Mi, /health probes)."],
+        ["k8s/05-flask.yaml", "Deployment + Service", "Flask (1 replica, /hello probes, ClusterIP :5000)."],
+        ["k8s/06-hpa.yaml", "HorizontalPodAutoscaler", "Auto-scales FastAPI 2 -> 4 replicas at 70% CPU."],
+        ["k8s/07-ingress.yaml", "Ingress", "Routes /fastapi and /api to backend services."],
+      ]
+    )
+  );
+  children.push(
+    codeBlock(`# Apply & verify on k3s / Kubernetes:
+kubectl apply -f k8s/
+kubectl get pods,svc,hpa -n mlops
+kubectl rollout status deployment/mlops-fastapi -n mlops
+kubectl rollout undo deployment/mlops-fastapi -n mlops   # instant rollback`)
+  );
 
   // 4. Step 5.3 Placeholder
   children.push(heading("4. Step 5.3: Helm Chart & Ansible Playbook — [Pending]", HeadingLevel.HEADING_1));
